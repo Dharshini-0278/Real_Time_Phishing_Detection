@@ -1,0 +1,383 @@
+─────────────────────────────────────────────────────────────────────────────
+COLUMN DESCRIPTIONS
+─────────────────────────────────────────────────────────────────────────────
+
+━━━ IDENTIFIER COLUMNS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1.  email_id
+    Unique alphanumeric identifier for each email record (format:
+    EM-XXXXXXXXXX). Used for row-level traceability and de-duplication
+    audits; not a modelling feature. Consistent across any downstream
+    enrichment or threat-intel lookups.
+
+2.  timestamp
+    Date and time (format: YYYY-MM-DD HH:MM:SS) at which the email was
+    received and logged by the mail gateway. Useful for temporal analysis
+    such as identifying campaign burst patterns, time-of-day trends, and
+    after-hours delivery anomalies that are common in automated phishing
+    campaigns.
+
+━━━ SENDER ATTRIBUTES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3.  sender_email
+    Full sanitized email address of the message sender (e.g.,
+    support123@paypa1.com). Useful for extracting lexical features such
+    as lookalike domain patterns, numeric insertions replacing letters,
+    and role-account abuse (support@, admin@, noreply@).
+
+4.  sender_domain
+    Domain portion of the sender's email address (everything after the @).
+    A key feature for identifying lookalike domains, newly registered
+    malicious domains, and misuse of free email providers to send
+    bulk phishing campaigns.
+
+5.  sender_tld
+    Top-level domain of the sender's email address (e.g., .com, .net,
+    .xyz). Certain TLDs are disproportionately associated with phishing
+    infrastructure due to their low cost and minimal registration
+    verification requirements.
+
+6.  sender_domain_age_days
+    Number of days since the sender's email domain was first registered,
+    measured from a fixed reference date of 1 January 2026. Legitimate
+    corporate senders typically use established domains (hundreds to
+    thousands of days old). Phishing campaigns frequently register
+    fresh domains days before a campaign, resulting in very low values.
+
+7.  is_free_email_provider
+    Binary flag (0/1) indicating whether the sender's domain belongs to
+    a free consumer email service (Gmail, Yahoo, Hotmail, iCloud, etc.).
+    Legitimate business communications rarely originate from free providers;
+    phishers exploit them because accounts are easy to create anonymously.
+    1 = free provider, 0 = organisational or custom domain.
+
+━━━ EMAIL AUTHENTICATION HEADERS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8.  spf_result
+    Outcome of the Sender Policy Framework (SPF) DNS check, which verifies
+    that the sending mail server is authorised to send on behalf of the
+    claimed domain. Possible values: pass, softfail, neutral, fail, none.
+    Legitimate senders predominantly pass SPF; phishing emails frequently
+    fail or produce softfail because they originate from unauthorised
+    servers not listed in the domain's SPF record.
+
+9.  dkim_result
+    Outcome of the DomainKeys Identified Mail (DKIM) cryptographic
+    signature check. Values: pass, fail, none. DKIM pass indicates the
+    message body and headers have not been tampered with in transit and
+    that the signing key matches the domain's published DNS key. Phishing
+    messages often lack a valid DKIM signature entirely (none) or carry
+    a broken signature (fail) because forging a valid signature without
+    access to the private key is computationally infeasible.
+
+10. dmarc_result
+    Outcome of the Domain-based Message Authentication, Reporting and
+    Conformance (DMARC) policy check, which combines SPF and DKIM alignment
+    to determine whether the From: domain is legitimately represented.
+    Values: pass, fail, none. A DMARC pass provides the strongest
+    assurance of sender authenticity; fail or none strongly correlates
+    with spoofed or abused sending infrastructure.
+
+11. reply_to_mismatch
+    Binary flag (0/1) indicating whether the Reply-To header specifies a
+    different address from the From: sender. This is a classic phishing
+    tactic: the display address appears to be a trusted entity, but any
+    reply goes to an attacker-controlled address for credential harvesting.
+    1 = mismatch detected, 0 = addresses consistent.
+
+12. num_received_hops
+    Number of Received: header entries, each representing one mail server
+    hop in the delivery chain. Legitimate corporate email typically passes
+    through 2–4 known hops. Phishing emails routed through bulletproof
+    hosting, compromised relay servers, or anonymising proxies tend to
+    accumulate unusually high hop counts or show inconsistent hop ordering.
+
+13. header_anomaly_score
+    Composite numeric score (0.0–10.0) produced by a rule-based header
+    analyser that counts and weights irregularities such as malformed
+    Date: headers, inconsistent Message-ID formats, mismatched X-Mailer
+    versions, missing required headers, and suspicious Received: chain
+    ordering. Higher values indicate more structural anomalies.
+    Legitimate mail typically scores 0.0–3.0; phishing mail commonly
+    scores 5.0 and above.
+
+━━━ EMAIL SUBJECT FEATURES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. subject_length
+    Total number of characters in the email subject line. Phishing subject
+    lines tend to be longer on average because they include urgency phrases,
+    personalisation tokens, and brand references. Very short or very long
+    subjects can both serve as indicators when combined with other features.
+
+15. subject_has_urgency
+    Binary flag (0/1) indicating whether the subject line contains one or
+    more high-urgency trigger words or phrases such as "URGENT", "Action
+    Required", "Your account will be suspended", "Verify immediately",
+    "Limited time", or "Final notice". Urgency is a hallmark social-
+    engineering technique designed to bypass rational scrutiny.
+    1 = urgency keywords present, 0 = absent.
+
+16. subject_has_re_fwd
+    Binary flag (0/1) indicating whether the subject line begins with
+    a RE: or FWD: prefix. Phishing campaigns sometimes fake reply or
+    forward threading to appear as part of an ongoing conversation,
+    lowering the recipient's guard. 1 = prefix detected, 0 = absent.
+
+17. subject_all_caps_ratio
+    Proportion of alphabetic characters in the subject that are uppercase
+    (0.0–1.0). Values close to 1.0 indicate the subject is largely or
+    entirely in capital letters, a common attention-grabbing tactic in
+    phishing and spam. Legitimate business email subjects rarely exceed
+    a ratio of 0.3.
+
+━━━ EMAIL BODY CONTENT FEATURES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. body_length
+    Total character count of the email body (plain-text version).
+    Phishing emails are frequently shorter than legitimate ones; they rely
+    on urgency and a single call-to-action link rather than detailed content.
+    Very short bodies (<200 characters) combined with many links is a strong
+    phishing signal.
+
+19. num_links
+    Total count of hyperlinks (anchor tags and bare URLs) detected in the
+    email body. A disproportionately high link count relative to body length,
+    or a combination of a few links all pointing to the same suspicious
+    domain, are common phishing patterns.
+
+20. num_external_links
+    Count of hyperlinks that resolve to domains other than the sender's
+    own domain. Legitimate transactional email may contain a few external
+    links (unsubscribe, privacy policy); phishing emails tend to focus
+    all external links on a single fraudulent landing domain.
+
+21. num_images
+    Number of inline images embedded in or referenced by the email body.
+    Phishers often include brand logos and fake interface screenshots to
+    increase visual credibility. A high image count in a short body (low
+    text-to-html_ratio) is a marker of image-heavy phishing templates
+    designed to evade text-based spam filters.
+
+22. num_attachments
+    Number of file attachments included with the email. Phishing campaigns
+    commonly deliver malicious payloads (credential-harvesting forms, macro-
+    enabled Office files, compressed archives containing executables) as
+    attachments. Even a single attachment warrants additional scrutiny when
+    combined with other phishing signals.
+
+23. attachment_has_executable
+    Binary flag (0/1) indicating whether at least one attachment has a
+    file extension or MIME type associated with executable or scriptable
+    content (.exe, .bat, .js, .vbs, .ps1, .docm, .xlsm, .zip containing
+    executables, etc.). Legitimate business email virtually never carries
+    raw executables; this feature is a high-precision phishing indicator.
+    1 = executable-type attachment detected, 0 = no such attachment.
+
+24. text_to_html_ratio
+    Ratio of the plain-text character count to the total HTML source
+    character count of the email body (0.0–1.0). Values near 1.0 indicate
+    mostly plain text; values near 0.0 indicate heavy reliance on HTML
+    structure, images, and formatting with little readable text. Phishing
+    templates heavily use HTML to embed brand imagery while minimising
+    indexable text, producing low ratios that evade keyword-based filters.
+
+25. contains_credential_request
+    Binary flag (0/1) indicating whether the body contains language
+    explicitly asking the recipient to submit a username, password, PIN,
+    OTP, or similar authentication credential—either directly or via a
+    linked form. Legitimate organisations do not request credentials via
+    email. This is the single strongest content-level phishing indicator.
+    1 = credential request detected, 0 = absent.
+
+26. contains_financial_lure
+    Binary flag (0/1) indicating whether the body contains financial
+    incentive or threat language such as references to refunds, prize
+    winnings, unpaid invoices, account charges, tax refunds, or frozen
+    funds. Financial lures are a primary social-engineering lever used
+    to motivate immediate action. 1 = financial lure detected, 0 = absent.
+
+27. misspelling_count
+    Number of spelling errors detected in the email body by a standard
+    dictionary-based checker. Phishing emails crafted by non-native speakers
+    or generated from poorly proofread templates frequently contain several
+    misspellings. Legitimate professional communication from organisations
+    typically has zero to one incidental error.
+
+28. brand_name_in_body
+    The name of the brand or organisation being impersonated in the email
+    body, if any. Possible values include PayPal, Amazon, Microsoft, Apple,
+    Google, Netflix, Bank of America, Chase, DHL, FedEx, IRS, USPS,
+    LinkedIn, Facebook, Instagram, or None. Approximately 90 % of phishing
+    emails impersonate one of these high-recognition brands to exploit
+    recipient trust; the specific brand also informs which URL patterns
+    and lure themes accompany the attack.
+
+━━━ URL STRUCTURAL FEATURES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+29. primary_url
+    The main hyperlink extracted from the email body—typically the call-
+    to-action button or the most prominent link. Stored for reference and
+    lexical feature extraction; this field itself is not fed directly into
+    numeric models but supports manual review and auditing. Phishing URLs
+    often embed brand names in the path, use IP addresses instead of
+    hostnames, or route through URL shorteners and redirectors.
+
+30. url_length
+    Total character count of the primary URL string (scheme + host + path +
+    query). Legitimate URLs for well-known services tend to be concise.
+    Phishing URLs are often significantly longer because attackers embed
+    session tokens, tracking parameters, and obfuscating sub-paths to
+    disguise the destination and complicate blocklist matching.
+
+31. url_depth
+    Number of directory levels (forward slashes) in the URL path component,
+    excluding the root slash. Deeper paths (higher values) in combination
+    with an unknown domain suggest deliberate obfuscation through nested
+    sub-directories. Phishing pages are commonly reached via paths like
+    /secure/login/verify/confirm rather than a shallow root-level page.
+
+32. num_dots_in_url
+    Total count of dot characters across the entire URL string, including
+    the hostname and path. A high dot count relative to a short URL may
+    indicate multiple subdomains stacked on top of a malicious base domain
+    (e.g., secure.paypal.com.attacker.xyz) — a subdomain-chaining technique
+    used to display a trusted name early in the URL while the actual
+    registrable domain is malicious.
+
+33. num_hyphens_in_url
+    Total count of hyphen characters in the URL. Phishing domain names
+    frequently incorporate hyphens to mimic legitimate branded domains
+    (e.g., paypal-secure-login.com, amazon-account-alert.net), making the
+    URL appear trustworthy at a quick glance while differing from the
+    genuine brand domain.
+
+34. num_special_chars_in_url
+    Count of special characters in the URL other than standard alphanumeric
+    characters and the structural delimiters (/, ., :, -, _). This includes
+    @, %, ?, =, &, #, and others. A high count indicates the URL may be
+    using percent-encoding, query-string obfuscation, or the @ trick
+    (inserting credentials before the host to redirect browsers).
+
+35. url_has_ip_address
+    Binary flag (0/1) indicating whether the URL uses a raw IPv4 or IPv6
+    address in place of a registered hostname (e.g., http://192.168.1.1/
+    login). Using an IP address avoids the need to register a domain and
+    bypasses domain-reputation blocklists. This is a strong and precise
+    indicator of malicious intent, as legitimate organisations never direct
+    users to IP-addressed web pages. 1 = IP address present, 0 = hostname.
+
+36. url_uses_https
+    Binary flag (0/1) indicating whether the URL uses the HTTPS (TLS-
+    encrypted) scheme. Phishing URLs are substantially less likely to use
+    HTTPS because obtaining a valid TLS certificate for a newly registered
+    lookalike domain requires additional steps (though free certificate
+    authorities have made this easier). 1 = HTTPS, 0 = HTTP or other scheme.
+
+37. url_domain_age_days
+    Number of days since the URL's base domain was first registered,
+    measured from a fixed reference date of 1 January 2026. Phishing
+    infrastructure is commonly registered within days to weeks of a campaign
+    launch, producing very low values (0–180 days). Legitimate destination
+    domains of major services have domain ages in the thousands of days.
+
+38. url_domain_alexa_rank
+    Popularity rank of the URL's base domain based on web-traffic index
+    data (lower rank = more popular). Major legitimate websites (Google,
+    Amazon, PayPal) have ranks in the hundreds to thousands. Freshly
+    created phishing domains have very high ranks (millions) or are entirely
+    absent from popularity indices, reflecting their near-zero organic traffic.
+
+39. url_redirects
+    Number of HTTP redirect steps (301/302/meta-refresh) followed from the
+    original URL before reaching the final landing page. Phishing links
+    frequently chain through multiple redirectors (URL shorteners, tracking
+    services, compromised innocent pages) to mask the true destination and
+    complicate takedown efforts. Legitimate links rarely redirect more than
+    once (e.g., HTTP → HTTPS upgrade).
+
+40. url_contains_brand
+    Binary flag (0/1) indicating whether the URL string contains a well-
+    known brand name (e.g., "paypal", "amazon", "microsoft", "apple") within
+    the subdomain, domain name, or path — while the actual registrable domain
+    is different from the brand's official domain. This typosquatting or
+    subdomain-spoofing technique exploits users who read only the first
+    recognisable word in a URL. 1 = brand name detected in non-authoritative
+    position, 0 = absent or brand is the authoritative registrant.
+
+41. url_tld
+    Top-level domain (TLD) of the URL's base domain (e.g., .com, .org,
+    .xyz). Phishing infrastructure disproportionately uses cheap and loosely
+    regulated TLDs such as .xyz, .tk, .ml, .ga, .cf, .info, .online, .site,
+    and .top, which require little or no identity verification and can be
+    registered for free or near-free, enabling rapid domain cycling.
+
+42. url_subdomain_count
+    Number of subdomain levels present in the URL's hostname (e.g.,
+    secure.login.attacker.com has two subdomains). Phishing actors stack
+    subdomains to insert trusted-brand keywords early in the hostname
+    (paypal.secure.login.attacker.com) so the URL appears legitimate in
+    email previews that truncate long addresses. Legitimate services rarely
+    use more than one subdomain (www).
+
+━━━ LANDING PAGE & PROVENANCE FEATURES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+43. page_has_login_form
+    Binary flag (0/1) indicating whether the landing page served at the
+    primary URL contains an HTML form with password-type input fields—the
+    hallmark of a credential-harvesting page. Approximately 83 % of phishing
+    landing pages present a login form mimicking a legitimate service login,
+    whereas only ~14 % of legitimate email links lead to login pages.
+    1 = login form detected, 0 = absent.
+
+44. page_has_favicon_mismatch
+    Binary flag (0/1) indicating whether the favicon displayed by the
+    landing page does not match the domain's own branding. Phishing kits
+    often load the favicon directly from the impersonated brand's legitimate
+    website (e.g., PayPal's favicon served under the attacker's domain) to
+    increase visual authenticity. Favicon-domain mismatch detection is a
+    reliable indicator of impersonation. 1 = mismatch, 0 = consistent.
+
+45. geographic_origin
+    Two-letter ISO 3166-1 country code of the geolocation associated with
+    the originating mail server's IP address. Legitimate enterprise email
+    originates predominantly from the organisation's home country or major
+    cloud-provider regions. Phishing campaigns frequently originate from
+    countries with limited law-enforcement cooperation, high hosting
+    availability, or compromised mail relay infrastructure.
+
+46. time_of_day_hour
+    Hour of the day (0–23, UTC) at which the email was received, derived
+    from the timestamp. Phishing campaigns are often dispatched outside
+    normal business hours (late evening, early morning, or weekends) to
+    reach recipients when security monitoring is reduced and automated
+    systems are the only line of defence. Analysing this feature alongside
+    day_of_week reveals temporal patterns in campaign scheduling.
+
+47. day_of_week
+    Day of the week (Mon, Tue, Wed, Thu, Fri, Sat, Sun) derived from the
+    timestamp. Phishing volume tends to peak early in the working week
+    (Monday–Tuesday) when employees are processing backlogs of email, and
+    also at weekends when IT response times are longer. Legitimate business
+    email is concentrated on weekdays, with near-zero volume on Sundays.
+
+48. label
+    Binary outcome label indicating whether the email is phishing or
+    legitimate, assigned by a combination of threat-intelligence feed
+    lookups, manual security analyst review, and confirmed user-reported
+    phishing verdicts.
+
+      0 – Legitimate
+          Verified genuine business or personal email. Includes newsletters,
+          transactional notifications, internal communications, and marketing
+          emails from authorised senders. These messages pass most or all
+          authentication checks, originate from established domains, and link
+          to reputable, long-registered destinations.
+
+      1 – Phishing
+          Confirmed a malicious email designed to deceive the recipient into
+          surrendering credentials, downloading malware, or transferring funds.
+          Characterised by failing authentication checks, newly registered
+          sending and URL domains, urgency-laden subject lines, explicit
+          credential requests, high header anomaly scores, suspicious URL
+          structure, and landing pages containing fake login forms mimicking
+          well-known brands
