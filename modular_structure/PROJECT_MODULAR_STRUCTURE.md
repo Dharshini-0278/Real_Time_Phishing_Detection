@@ -37,9 +37,6 @@ The following structure distinguishes between existing implementation and planne
 ```text
 Real_Time_Phishing_Detection/
 │
-├── app/                                      [EXISTS - currently empty]
-│   └── main.py                               [PLANNED]
-│
 ├── backend/                                  [EXISTS - application planned]
 │   └── app/                                  [PLANNED]
 │       ├── __init__.py
