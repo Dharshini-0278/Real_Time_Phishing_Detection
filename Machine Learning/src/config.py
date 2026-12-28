@@ -1,0 +1,26 @@
+
+from pathlib import Path
+
+# PROJECT ROOT DIRECTORY
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+# MACHINE LEARNING DIRECTORY
+ML_ROOT = PROJECT_ROOT / "Machine Learning"
+
+# DATA DIRECTORIES
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_DATA_DIR = DATA_DIR / "raw"
+CLEANED_DATA_DIR = DATA_DIR / "cleaned"
+PROCESSED_DATA_DIR = DATA_DIR / "processed"
+SPLIT_DATA_DIR = DATA_DIR / "split"
+SELECTED_DATA_DIR = DATA_DIR / "selected"
+
+# MODEL DIRECTORY
+MODEL_DIR = PROJECT_ROOT / "models"
+
+# DATASET
+RAW_DATASET_PATH = RAW_DATA_DIR / "Cyber_03.csv"
+
+# RANDOM STATE
+RANDOM_STATE = 42
+
