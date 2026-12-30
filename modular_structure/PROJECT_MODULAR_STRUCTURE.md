@@ -12,33 +12,31 @@
 
 **Feature selection method:** Random Forest-based feature selection
 
-**Primary model artifact:** `models/best_model_pipeline.joblib`
+**Primary model artifact:** `machine_learning/artifacts/production/best_model_pipeline.joblib`
 
 **Dataset:** `Cyber_03.csv`
 
-**Document status:** Living project architecture and development blueprint.
+**Document status:** Revised modular project structure and application development blueprint.
 
-**Purpose:** This document describes the current project organization, implemented machine learning workflow and planned application architecture. It is designed around the actual work completed in this project and will be updated as additional components are implemented.
+**Purpose:** This document describes the organisation of the existing machine learning system and the planned application architecture. It defines the responsibilities of the project modules and their intended workflow.
 
 ---
 
 # 1. Project Root Structure
 
-The project architecture separates experimentation in Jupyter Notebooks from reusable Python modules and future application components.
-
-The following structure distinguishes between existing implementation and planned development.
+The project separates dataset management, notebook experimentation, reusable machine learning code, application development and supporting resources.
 
 **Status indicators:**
 
 - `[EXISTS]` – Already created or implemented.
 - `[PLANNED]` – Intended for future development.
-- `[PLANNED IF REQUIRED]` – To be implemented only if needed.
+- `[OPTIONAL]` – To be included only if required.
 
 ```text
 Real_Time_Phishing_Detection/
 │
-├── backend/                                  [EXISTS - application planned]
-│   └── app/                                  [PLANNED]
+├── backend/                                  [PLANNED]
+│   └── app/
 │       ├── __init__.py
 │       ├── main.py
 │       │
@@ -77,18 +75,18 @@ Real_Time_Phishing_Detection/
 │       └── utils/
 │           └── email_parser.py
 │
-├── frontend/                                 [EXISTS - application planned]
-│   ├── pages/                                [PLANNED]
+├── frontend/                                 [PLANNED]
+│   ├── pages/
 │   │   ├── dashboard/
 │   │   ├── inbox/
 │   │   └── email_details/
 │   │
-│   ├── components/                           [PLANNED]
+│   ├── components/
 │   │   ├── dashboard/
 │   │   ├── email_list/
 │   │   └── prediction/
 │   │
-│   ├── assets/                               [PLANNED]
+│   ├── assets/
 │   │   ├── css/
 │   │   ├── js/
 │   │   ├── images/
@@ -97,14 +95,17 @@ Real_Time_Phishing_Detection/
 │   └── tests/                                [PLANNED IF REQUIRED]
 │
 ├── data/
-│   ├── raw/                                  [EXISTS]
+│   ├── raw/
 │   │   ├── Cyber_03.csv
 │   │   └── Cyber_03_Column_Description.txt
 │   │
-│   └── processed/                            [EXISTS]
+│   ├── cleaned/
+│   │   └── cleaned_data.csv
+│   │
+│   └── processed/
 │       └── phishing_cleaned_feature_engineered.csv
 │
-├── notebook/                                 [EXISTS]
+├── notebook/
 │   ├── 01_data_understanding.ipynb
 │   ├── 02_data_cleaning.ipynb
 │   ├── 03_eda.ipynb
@@ -114,9 +115,9 @@ Real_Time_Phishing_Detection/
 │   ├── 07_feature_selection.ipynb
 │   └── 08_model_training_testing_and_saving.ipynb
 │
-├── Machine Learning/                         [EXISTS]
+├── machine_learning/
 │   │
-│   ├── src/                                  [EXISTS]
+│   ├── src/
 │   │   ├── __init__.py
 │   │   ├── config.py
 │   │   │
@@ -124,8 +125,7 @@ Real_Time_Phishing_Detection/
 │   │   │   ├── __init__.py
 │   │   │   ├── data_loader.py
 │   │   │   ├── data_validation.py
-│   │   │   ├── data_cleaning.py
-│   │   │   └── data_splitter.py
+│   │   │   └── data_cleaning.py
 │   │   │
 │   │   ├── features/
 │   │   │   ├── __init__.py
@@ -139,9 +139,6 @@ Real_Time_Phishing_Detection/
 │   │   ├── training/
 │   │   │   ├── __init__.py
 │   │   │   ├── model_training.py
-│   │   │   ├── model_comparison.py
-│   │   │   ├── model_selection.py
-│   │   │   ├── model_evaluation.py
 │   │   │   └── model_export.py
 │   │   │
 │   │   ├── inference/
@@ -153,23 +150,15 @@ Real_Time_Phishing_Detection/
 │   │       ├── train_pipeline.py
 │   │       └── prediction_pipeline.py
 │   │
-│   ├── artifacts/                            [EXISTS - currently empty]
-│   │   └── production/                       [PLANNED]
+│   ├── artifacts/
+│   │   └── production/
+│   │       ├── best_model_pipeline.joblib
+│   │       └── model_metadata.json
 │   │
-│   ├── evaluation/                           [EXISTS - currently empty]
-│   │   ├── metrics/                          [PLANNED]
-│   │   └── reports/                          [PLANNED]
+│   ├── tests/
+│   │   └── test_prediction.py
 │   │
-│   ├── tests/                                [EXISTS - currently empty]
-│   │
-│   └── ML_MODULE_STATUS.md                   [EXISTS]
-│
-├── models/                                   [EXISTS]
-│   ├── best_model_pipeline.joblib
-│   ├── model_metadata.json
-│   ├── preprocessor.pkl
-│   ├── feature_selector.pkl
-│   └── final_phishing_model.pkl
+│   └── ML_MODULE_STATUS.md
 │
 ├── database/                                 [PLANNED IF REQUIRED]
 │   ├── schema.sql
@@ -192,29 +181,27 @@ Real_Time_Phishing_Detection/
 │   ├── ml_documentation.md
 │   └── user_guide.md
 │
-├── report/                                   [EXISTS - currently empty]
+├── report/
 │   ├── project_report/
 │   ├── diagrams/
 │   └── screenshots/
 │
-├── modular_structure/                        [EXISTS]
+├── modular_structure/
 │   └── PROJECT_MODULAR_STRUCTURE.md
 │
 ├── .github/                                  [PLANNED]
 │   └── workflows/
 │       └── python-tests.yml
 │
-├── .gitignore                                [EXISTS]
-├── README.md                                 [EXISTS]
-├── requirements.txt                          [EXISTS]
-├── PROJECT_STRUCTURE.txt                     [EXISTS - LOCAL REFERENCE]
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── project_structure.txt
 │
-└── venv/                                     [LOCAL ENVIRONMENT - EXCLUDED FROM GIT]
+└── venv/                                     [LOCAL ENVIRONMENT]
 ```
 
-**Important:** This is the proposed logical structure. Keep existing folder and file names if they already work. The planned components are architectural targets and do not require immediate creation.
-
-The root-level `data/`, `models/`, `notebook/` and `Machine Learning/` directories are intentional and will not be moved.
+**Important:** This is the revised target structure based on the current implementation and planned application architecture. Planned components do not need to be implemented immediately. Existing files should only be moved, renamed or removed after their dependencies have been updated and verified.
 
 ---
 
@@ -222,7 +209,9 @@ The root-level `data/`, `models/`, `notebook/` and `Machine Learning/` directori
 
 **Location:** `data/`
 
-The dataset module stores the original dataset and the final processed dataset used for machine learning.
+The data module stores the original dataset and the necessary outputs from the data preparation workflow.
+
+## 2.1 Target Dataset Structure
 
 ```text
 data/
@@ -231,39 +220,42 @@ data/
 │   ├── Cyber_03.csv
 │   └── Cyber_03_Column_Description.txt
 │
+├── cleaned/
+│   └── cleaned_data.csv
+│
 └── processed/
     └── phishing_cleaned_feature_engineered.csv
 ```
 
-### Purpose
+## 2.2 Directory Responsibilities
 
 | Directory/File | Responsibility |
 |---|---|
-| `raw/` | Stores the original company-provided dataset. |
-| `Cyber_03.csv` | Contains the original email-related dataset and features. |
-| `Cyber_03_Column_Description.txt` | Provides descriptions of the dataset columns. |
-| `processed/` | Stores the final cleaned and feature-engineered dataset. |
-| `phishing_cleaned_feature_engineered.csv` | Contains the prepared features used for machine learning. |
+| `raw/` | Stores the original dataset and its column description. |
+| `cleaned/` | Stores the dataset after the required data-cleaning operations. |
+| `processed/` | Stores the cleaned and feature-engineered dataset used for model preparation. |
 
-**Target variable:** Email classification.
+**Target variable:**
 
 - `0` – Legitimate
 - `1` – Phishing
 
-### Intermediate Dataset Management
+## 2.3 Intermediate Dataset Management
 
-During notebook experimentation, additional datasets are generated:
+Unnecessary intermediate dataset files should not be maintained as permanent stages of the project.
 
-- Cleaned datasets.
-- Training, validation and testing datasets.
-- Preprocessed datasets.
-- Feature-selected datasets.
+The initial data preparation workflow should operate on the complete dataset without splitting it into training, validation and testing datasets at the beginning.
 
-These files are retained locally because they are used by the Jupyter notebooks.
+The workflow should perform:
 
-They are excluded from GitHub through `.gitignore` and are not considered part of the maintained repository structure.
+1. Data loading.
+2. Data validation.
+3. Data cleaning.
+4. Feature engineering.
 
-This separation keeps the repository focused on the essential project resources while preserving the local experimentation workflow.
+The dataset should be split into training, validation and testing sets only when the model-training workflow reaches the splitting stage.
+
+The split datasets and temporary preprocessing and feature-selection outputs should be generated when needed by the training workflow. They do not need to be maintained as unnecessary permanent dataset files.
 
 ---
 
@@ -271,38 +263,36 @@ This separation keeps the repository focused on the essential project resources 
 
 **Location:** `notebook/`
 
-All exploratory analysis and experimental machine learning work is maintained in Jupyter Notebooks.
+Jupyter Notebooks are used for experimentation, exploratory analysis and documenting the machine learning development process.
 
 | Notebook | Responsibility |
 |---|---|
 | `01_data_understanding.ipynb` | Understand dataset structure, dimensions, columns and data types. |
 | `02_data_cleaning.ipynb` | Handle missing values, duplicates and data-quality issues. |
-| `03_eda.ipynb` | Perform exploratory data analysis and visualize feature relationships. |
+| `03_eda.ipynb` | Perform exploratory data analysis and visualise feature relationships. |
 | `04_initial_preprocessing_and_fe.ipynb` | Perform initial preprocessing and feature engineering. |
-| `05_train_val_test_split.ipynb` | Split data into training, validation and testing datasets. |
+| `05_train_val_test_split.ipynb` | Document the splitting process at the model-training preparation stage. |
 | `06_ml_preprocessing.ipynb` | Build and apply numerical and categorical preprocessing. |
 | `07_feature_selection.ipynb` | Perform feature selection and identify important input features. |
-| `08_model_training_testing_and_saving.ipynb` | Train models, compare results, evaluate the selected model and save the final pipeline. |
+| `08_model_training_testing_and_saving.ipynb` | Train candidate models, compare results, select the final model, evaluate it and save the complete pipeline. |
 
-**Important:** Continue using the existing notebooks. Their names and locations represent the actual completed workflow, not a suggestion to recreate or move notebooks.
+The notebooks document the experimental workflow. Reusable and maintainable Python functionality is implemented separately in `machine_learning/src/`.
 
-The notebooks document experimentation, while reusable functionality is maintained separately in the `Machine Learning/src/` directory.
+The notebook workflow and modular implementation should maintain consistent feature definitions, transformations and expected model inputs.
 
 ---
 
-# 4. Machine Learning Source Code Structure
+# 4. Machine Learning Module
 
-**Location:** `Machine Learning/src/`
+**Location:** `machine_learning/`
 
-The `src/` directory contains reusable Python code required to reproduce the project's machine learning training and prediction workflows.
-
-Each module has a specific responsibility.
+The machine learning module contains reusable source code, training and prediction pipelines, saved model artifacts and tests.
 
 ## 4.1 Configuration Module
 
-**File:** `config.py`
+**File:** `src/config.py`
 
-Stores shared configuration values, project paths and settings required by the machine learning modules.
+Stores shared configuration values, project paths, dataset locations and settings used by the machine learning modules.
 
 ## 4.2 Data Module
 
@@ -310,10 +300,13 @@ Stores shared configuration values, project paths and settings required by the m
 
 | File | Responsibility |
 |---|---|
-| `data_loader.py` | Loads the raw dataset. |
-| `data_validation.py` | Validates dataset structure and required data conditions. |
-| `data_cleaning.py` | Performs data-cleaning operations. |
-| `data_splitter.py` | Creates training, validation and testing datasets. |
+| `data_loader.py` | Loads the required raw dataset and provides it to the data workflow. |
+| `data_validation.py` | Validates dataset structure, required columns, data types and important data conditions. |
+| `data_cleaning.py` | Performs the required data-cleaning operations, including handling identified data-quality issues and removing unnecessary columns. |
+
+The data functions should cover the actual operations performed during the notebook workflow rather than containing only basic or incomplete implementations.
+
+A separate `data_splitter.py` module is not required. Data splitting is coordinated inside the training pipeline at the appropriate stage.
 
 ## 4.3 Feature Engineering Module
 
@@ -321,7 +314,11 @@ Stores shared configuration values, project paths and settings required by the m
 
 | File | Responsibility |
 |---|---|
-| `feature_engineering.py` | Creates additional features and applies the approved feature transformations. |
+| `feature_engineering.py` | Performs all required feature-engineering operations used in the project. |
+
+This module contains the feature-engineering workflow, including transformations and derived features previously performed in the notebooks.
+
+The notebook and modular implementation should produce consistent feature names, values and expected model inputs.
 
 ## 4.4 Preprocessing Module
 
@@ -329,8 +326,10 @@ Stores shared configuration values, project paths and settings required by the m
 
 | File | Responsibility |
 |---|---|
-| `preprocessing.py` | Builds and applies numerical and categorical preprocessing transformations. |
-| `feature_selection.py` | Performs feature selection using the configured Random Forest-based selection method. |
+| `preprocessing.py` | Creates and applies numerical and categorical preprocessing transformations. |
+| `feature_selection.py` | Performs Random Forest-based feature selection using the configured selection method. |
+
+Preprocessing and feature selection are fitted using the training data. The fitted transformations are then applied to validation and testing data.
 
 ## 4.5 Training Module
 
@@ -338,11 +337,14 @@ Stores shared configuration values, project paths and settings required by the m
 
 | File | Responsibility |
 |---|---|
-| `model_training.py` | Trains candidate classification models. |
-| `model_comparison.py` | Compares candidate models using evaluation metrics and execution time. |
-| `model_selection.py` | Selects the final classification model based on the comparison process. |
-| `model_evaluation.py` | Evaluates the selected model using validation and test data. |
-| `model_export.py` | Combines preprocessing, feature selection and classification into a complete pipeline and exports it. |
+| `model_training.py` | Trains the selected classification model using the prepared training data. |
+| `model_export.py` | Combines preprocessing, feature selection and the final classifier into one complete pipeline and exports the saved model artifact. |
+
+Model experimentation and candidate comparison are documented in Notebook 08.
+
+The final production training pipeline uses the selected Logistic Regression classifier directly.
+
+A separate `model_comparison.py`, `model_selection.py` or `model_evaluation.py` module is not required in the revised source structure.
 
 ## 4.6 Inference Module
 
@@ -350,7 +352,7 @@ Stores shared configuration values, project paths and settings required by the m
 
 | File | Responsibility |
 |---|---|
-| `prediction.py` | Loads the saved pipeline, validates prediction input and generates phishing or legitimate predictions. |
+| `prediction.py` | Loads the saved complete pipeline, validates prediction input and generates classification results and probabilities. |
 
 ## 4.7 Pipeline Module
 
@@ -358,109 +360,104 @@ Stores shared configuration values, project paths and settings required by the m
 
 | File | Responsibility |
 |---|---|
-| `train_pipeline.py` | Coordinates the complete machine learning training workflow. |
-| `prediction_pipeline.py` | Coordinates model loading and prediction operations. |
+| `train_pipeline.py` | Coordinates the production training workflow, including data preparation, splitting, preprocessing, feature selection, selected-model training, evaluation and export. |
+| `prediction_pipeline.py` | Coordinates model loading and prediction operations for new prepared input data. |
 
-### Important distinction
+### Training Pipeline Workflow
 
-The training pipeline and prediction pipeline are separate workflows.
+The production training pipeline coordinates the following operations:
 
-- The training pipeline loads and prepares the dataset, trains and evaluates models, selects the final model and exports the complete pipeline.
-- The prediction pipeline loads the already-trained pipeline and uses it to classify new input data.
+1. Load the original dataset.
+2. Validate the complete dataset.
+3. Clean the data.
+4. Perform feature engineering.
+5. Split the prepared dataset into training, validation and testing sets.
+6. Fit preprocessing using training data.
+7. Transform validation and testing data.
+8. Perform feature selection using training data.
+9. Train the selected Logistic Regression classifier.
+10. Evaluate the trained model using held-out test data.
+11. Export the complete fitted pipeline and metadata.
 
-The saved machine learning pipeline is not the same as the Python training or prediction pipeline. It is the serialized Scikit-learn object used during inference.
+### Important Distinction
+
+The training pipeline and prediction pipeline serve different purposes.
+
+- The training pipeline creates and exports the fitted model.
+- The prediction pipeline loads the already-trained model and generates predictions.
+
+Model experimentation, candidate comparison and final model selection are performed in Notebook 08. The production training pipeline uses the selected Logistic Regression model directly.
+
+The training workflow should not be executed every time a new email needs classification.
 
 ---
 
 # 5. Model Training and Selection
 
-The project performs supervised binary classification to identify whether an email is legitimate or phishing.
+The project performs supervised binary classification to identify legitimate and phishing emails.
 
-### Candidate models
+### Candidate Classification Models
 
-The project compares classification algorithms before selecting the final classifier.
+- Logistic Regression.
+- Random Forest Classifier.
 
-The main compared candidates include:
-
-- Logistic Regression
-- Random Forest Classifier
-
-### Selected model
+### Selected Classification Model
 
 **Logistic Regression**
 
-The final model was selected based on the model comparison results, including:
+The final classifier was selected using the existing model comparison results from Notebook 08.
 
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- ROC-AUC
-- Log loss
-- Training time
-- Prediction time
+The comparison process considers:
 
-Logistic Regression was selected because it provided comparable predictive performance with lower log loss and faster execution in the reported comparison.
+- Accuracy.
+- Precision.
+- Recall.
+- F1-score.
+- ROC-AUC.
+- Log loss.
+- Training time.
+- Prediction time.
 
-Random Forest is used separately for feature selection.
+Logistic Regression was selected because it provided comparable predictive performance with lower reported log loss and faster execution in the existing comparison.
 
-### Feature selection
+### Feature Selection Method
 
-The project uses Random Forest-based feature selection through `SelectFromModel`.
+Random Forest-based feature selection is performed using `SelectFromModel`.
 
-The feature selection process reduces the preprocessed feature space before classification.
+Random Forest is used for selecting relevant features. It is not the final classification model.
 
-### Current feature dimensions
+### Current Feature Dimensions
 
-| Stage | Feature count |
+| Stage | Feature Count |
 |---|---:|
 | Original model input | 43 |
 | After preprocessing | 102 |
 | After feature selection | 51 |
 
-The complete saved pipeline expects 43 original input features and internally performs preprocessing and feature selection.
+The complete saved pipeline accepts the expected 43 prepared input features and internally performs preprocessing and feature selection before classification.
 
 ---
 
-# 6. Model Evaluation Module
+# 6. Model Evaluation
 
-The final model is evaluated using the held-out test dataset.
+**Implementation location:** `machine_learning/src/pipelines/train_pipeline.py`
 
-### Evaluation metrics
+Model evaluation is coordinated within the main training pipeline.
 
-| Metric | Meaning |
+Candidate model comparison and selection are documented in Notebook 08. The production training pipeline evaluates the selected Logistic Regression model on the held-out test dataset.
+
+### Evaluation Metrics
+
+| Metric | Responsibility |
 |---|---|
-| Accuracy | Proportion of correctly classified emails. |
-| Precision | Proportion of predicted phishing emails that are actually phishing. |
-| Recall | Proportion of actual phishing emails correctly detected. |
-| F1-score | Harmonic mean of precision and recall. |
-| ROC-AUC | Measures the model's ability to distinguish between the two classes. |
+| Accuracy | Measures the proportion of correctly classified emails. |
+| Precision | Measures the proportion of predicted phishing emails that are actually phishing. |
+| Recall | Measures the proportion of actual phishing emails correctly detected. |
+| F1-score | Combines precision and recall. |
+| ROC-AUC | Measures the ability to distinguish between the two classes. |
 | Log loss | Measures the quality of predicted probabilities. |
 
-### Evaluation workflow
-
-```text
-Testing Features (X_test)
-          |
-          v
-    Saved ML Pipeline
-          |
-          v
-     Predictions
-          |
-          v
- Compare with y_test
-          |
-          v
- Accuracy
- Precision
- Recall
- F1-score
- ROC-AUC
- Log Loss
-```
-
-### Reported final test results
+### Reported Final Test Results
 
 | Metric | Result |
 |---|---:|
@@ -469,132 +466,89 @@ Testing Features (X_test)
 | Recall | 1.0000 |
 | F1-score | 1.0000 |
 | ROC-AUC | 1.0000 |
+| Log Loss | 0.0004 |
 
-**Important:** These are the reported results from the current evaluation. They should be presented accurately, with the dataset characteristics and evaluation methodology clearly explained. Perfect scores should not be treated as proof of real-world performance on unseen email sources.
+These are the recorded results from the existing successful evaluation.
+
+Perfect test scores should not be treated as proof of real-world performance on emails from independent sources. Further independent-data validation is required before practical deployment.
 
 ---
 
-# 7. Final Machine Learning Pipeline
+# 7. Model Artifacts
 
-The complete preprocessing, feature selection and classification workflow is saved as one model pipeline.
+**Location:** `machine_learning/artifacts/production/`
 
-### Pipeline architecture
+The production directory stores the complete fitted machine learning pipeline and its metadata.
 
-```text
-New Prepared Email Features
-          |
-          v
-    Input Validation
-          |
-          v
-      Preprocessor
-          |
-          v
-    Feature Selector
-          |
-          v
- Logistic Regression
-          |
-          v
- Classification Result
-          |
-          v
- Phishing / Legitimate
-```
-
-### Production model artifact
+### Production Structure
 
 ```text
-models/
-│
-├── best_model_pipeline.joblib
-└── model_metadata.json
+machine_learning/
+└── artifacts/
+    └── production/
+        ├── best_model_pipeline.joblib
+        └── model_metadata.json
 ```
 
-### Pipeline components
+### Primary Model Artifact
 
-The saved `best_model_pipeline.joblib` contains three sequential steps:
+`best_model_pipeline.joblib`
 
-1. `preprocessor` – Performs the fitted numerical and categorical transformations.
-2. `feature_selector` – Applies the fitted Random Forest-based feature selection.
-3. `classifier` – Performs final classification using Logistic Regression.
+The complete pipeline contains:
 
-### Model input and output
+1. Preprocessor – performs fitted numerical and categorical transformations.
+2. Feature selector – applies fitted Random Forest-based feature selection.
+3. Classifier – performs final classification using Logistic Regression.
 
-| Property | Value |
-|---|---|
-| Expected input features | 43 |
-| Preprocessed features | 102 |
-| Selected features | 51 |
-| Final classifier | Logistic Regression |
-| Output classes | Legitimate / Phishing |
+### Model Metadata
 
-The complete pipeline ensures that the same fitted preprocessing and feature-selection transformations used during training are applied during prediction.
-
-### Model metadata
-
-`model_metadata.json` stores important model information, including:
+`model_metadata.json` stores relevant model information, including:
 
 - Selected model name.
-- Model classes.
 - Expected input feature information.
+- Model classes.
 - Pipeline details.
 - Evaluation results.
 - Artifact information.
 
-### Standalone model artifacts
+### Artifact Management
 
-The root `models/` directory also contains:
+The complete pipeline is the primary artifact required for prediction.
 
-- `preprocessor.pkl`
-- `feature_selector.pkl`
-- `final_phishing_model.pkl`
+Separate preprocessing, feature-selector and classifier pickle files are not required for the current integrated prediction workflow.
 
-These are retained as separate artifacts from earlier workflows.
-
-The complete `best_model_pipeline.joblib` is the primary artifact used by the current prediction workflow. The standalone artifacts are not required separately for that workflow.
+Existing standalone artifacts from earlier workflows should only be removed after confirming that the unified production pipeline is successfully exported, loaded and used by the prediction workflow.
 
 ---
 
 # 8. Prediction Module
 
-**Location:** `Machine Learning/src/inference/prediction.py`
+**Location:** `machine_learning/src/inference/prediction.py`
 
-The prediction module loads the complete saved machine learning pipeline and generates predictions from new prepared email features.
+The prediction module loads the complete saved machine learning pipeline and generates predictions from prepared email features.
 
-### Prediction workflow
+### Prediction Workflow
 
 1. Receive prepared email feature values.
 2. Validate the input DataFrame.
-3. Check for missing required features.
-4. Check for unexpected features.
+3. Check the required input columns.
+4. Check for missing or unexpected features.
 5. Check for duplicate columns and empty input.
-6. Load the saved model pipeline.
-7. Pass the input through the complete pipeline.
+6. Load the complete saved model pipeline.
+7. Pass the input through preprocessing and feature selection.
 8. Generate the classification result.
 9. Return class probabilities where available.
 
-### Example prediction output
+### Expected Output
 
-```text
-PHISHING DETECTION PREDICTION
-================================
+- Legitimate.
+- Phishing.
+- Phishing probability.
+- Legitimate probability.
 
-Model pipeline loaded successfully.
+**Important:** The current ML prediction module accepts prepared feature input. It does not independently retrieve a raw email from Gmail or Outlook and extract all 43 model features.
 
-Classification: Legitimate
-
-Phishing probability: 0.09%
-Legitimate probability: 99.91%
-
-INTEGRATION TEST PASSED
-```
-
-The above is an example of the reported prediction integration output, not a guarantee that every new email will receive the same result.
-
-**Important:** The current prediction module accepts prepared feature input. It does not yet independently read a raw email from Gmail or Outlook and extract all 43 model features.
-
-The future application must implement the required email parsing and feature extraction before passing data to the saved model.
+The future backend and email-processing components must prepare the expected model input before calling the prediction pipeline.
 
 ---
 
@@ -602,13 +556,13 @@ The future application must implement the required email parsing and feature ext
 
 **Location:** `backend/`
 
+**Status:** Planned.
+
 The backend will manage application logic and coordinate communication between email providers, the machine learning prediction system and the frontend.
 
-### 9.1 API Module
+## 9.1 API Module
 
 **Location:** `backend/app/api/v1/endpoints/`
-
-Planned responsibilities:
 
 | File | Responsibility |
 |---|---|
@@ -616,54 +570,64 @@ Planned responsibilities:
 | `email.py` | Handles email-related API operations. |
 | `health.py` | Provides application health information. |
 
-### 9.2 Core Module
+## 9.2 Configuration Module
+
+**Location:** `backend/app/config/`
+
+| File | Responsibility |
+|---|---|
+| `settings.py` | Maintains backend application settings and configuration. |
+
+## 9.3 Core Module
 
 **Location:** `backend/app/core/`
 
-Responsible for:
+| File | Responsibility |
+|---|---|
+| `security.py` | Handles application security-related functionality. |
+| `logging.py` | Configures application logging. |
+| `ml/model_loader.py` | Loads the saved machine learning pipeline for backend use. |
 
-- Application security.
-- Logging.
-- Shared application configuration.
-- Machine learning model loading and integration.
-
-### 9.3 Integration Module
+## 9.4 Integration Module
 
 **Location:** `backend/app/integrations/email_providers/`
 
-Responsible for connecting supported email providers.
+| File | Responsibility |
+|---|---|
+| `gmail.py` | Handles Gmail provider integration. |
+| `outlook.py` | Handles Outlook provider integration. |
 
-Potential integrations:
+These integrations will require appropriate authentication, permissions and secure credential management.
 
-- Gmail.
-- Outlook.
-
-Email integration will require appropriate authentication, permissions and secure credential management.
-
-### 9.4 Services Module
+## 9.5 Services Module
 
 **Location:** `backend/app/services/`
 
-| Service | Responsibility |
+| File | Responsibility |
 |---|---|
 | `email_service.py` | Coordinates email retrieval and processing. |
 | `feature_extraction_service.py` | Extracts and prepares the required model input features. |
 | `classification_service.py` | Communicates with the saved ML pipeline and obtains prediction results. |
 | `notification_service.py` | Handles classification-related alerts and notifications. |
 
-### 9.5 Schemas Module
+## 9.6 Schemas Module
 
 **Location:** `backend/app/schemas/`
 
-Defines the structure and validation rules for email requests and prediction responses.
+| File | Responsibility |
+|---|---|
+| `email_schema.py` | Defines the structure and validation rules for email data. |
+| `prediction_schema.py` | Defines the structure of prediction requests and responses. |
 
-### 9.6 Utilities Module
+## 9.7 Utilities Module
 
 **Location:** `backend/app/utils/`
 
-Contains reusable helper functions, such as email parsing and content processing.
+| File | Responsibility |
+|---|---|
+| `email_parser.py` | Provides reusable email parsing functionality. |
 
-The backend is currently planned and will be implemented after the machine learning integration requirements are finalized.
+The backend will be implemented after the machine learning restructuring and integration requirements are finalised.
 
 ---
 
@@ -671,20 +635,48 @@ The backend is currently planned and will be implemented after the machine learn
 
 **Location:** `frontend/`
 
+**Status:** Planned.
+
 The frontend will provide an interface for users to interact with the phishing detection application.
 
-### Planned components
+## 10.1 Pages
 
-| Component | Responsibility |
+**Location:** `frontend/pages/`
+
+| Directory | Responsibility |
 |---|---|
-| Dashboard | Displays email classification summaries. |
-| Inbox | Displays retrieved emails. |
-| Email details | Displays individual email information. |
-| Prediction results | Displays phishing or legitimate classification. |
-| Warning interface | Highlights emails classified as phishing. |
-| API services | Communicates with the backend. |
+| `dashboard/` | Displays application summaries and classification information. |
+| `inbox/` | Displays retrieved email messages. |
+| `email_details/` | Displays individual email information and prediction results. |
 
-### Intended application features
+## 10.2 Components
+
+**Location:** `frontend/components/`
+
+| Directory | Responsibility |
+|---|---|
+| `dashboard/` | Contains reusable dashboard components. |
+| `email_list/` | Contains components used to display email lists. |
+| `prediction/` | Contains components for classification results and phishing warnings. |
+
+## 10.3 Assets
+
+**Location:** `frontend/assets/`
+
+| Directory | Responsibility |
+|---|---|
+| `css/` | Stores stylesheet resources. |
+| `js/` | Stores frontend JavaScript resources. |
+| `images/` | Stores application images. |
+| `icons/` | Stores application icons. |
+
+## 10.4 Tests
+
+**Location:** `frontend/tests/`
+
+Reserved for frontend testing if required.
+
+### Intended Application Features
 
 - Display incoming emails.
 - Show email classification results.
@@ -693,7 +685,7 @@ The frontend will provide an interface for users to interact with the phishing d
 - Provide warnings for suspicious emails.
 - Allow users to inspect classification details.
 
-The frontend is currently planned and will be connected to the backend after the API and prediction services are implemented.
+The frontend will communicate with the backend through application APIs.
 
 ---
 
@@ -701,9 +693,11 @@ The frontend is currently planned and will be connected to the backend after the
 
 **Location:** `automation/`
 
+**Status:** Planned.
+
 This module is planned to support automated email retrieval and classification.
 
-### Planned files
+### Planned Files
 
 | File | Responsibility |
 |---|---|
@@ -711,31 +705,31 @@ This module is planned to support automated email retrieval and classification.
 | `email_fetcher.py` | Retrieves email messages from supported providers. |
 | `classification_scheduler.py` | Coordinates scheduled email classification operations. |
 
-### Intended workflow
+### Intended Workflow
 
 ```text
 Configured Email Account
-          |
-          v
-     Email Monitoring
-          |
-          v
-      Email Retrieval
-          |
-          v
-       Email Parsing
-          |
-          v
-    Feature Extraction
-          |
-          v
-      ML Prediction
-          |
-          v
-    Classification Result
-          |
-          v
-    Application Display
+         |
+         v
+    Email Monitoring
+         |
+         v
+     Email Retrieval
+         |
+         v
+      Email Parsing
+         |
+         v
+   Feature Extraction
+         |
+         v
+     ML Prediction
+         |
+         v
+   Classification Result
+         |
+         v
+   Application Display
 ```
 
 Automation will be implemented after email provider integration and backend prediction services are available.
@@ -760,45 +754,43 @@ Potential responsibilities include:
 
 The database technology and schema will be decided based on actual application requirements.
 
-The initial ML workflow does not require a database because the current training and prediction processes use local files and saved model artifacts.
+The initial machine learning workflow does not require a database because its training and prediction processes use local files and saved model artifacts.
 
 ---
 
-# 13. Evaluation and Testing Module
+# 13. Testing Module
 
-### 13.1 Machine Learning Evaluation
+## 13.1 Machine Learning Tests
 
-**Location:** `Machine Learning/evaluation/`
+**Location:** `machine_learning/tests/`
 
-Reserved for:
+### Current Implemented Test
 
-- Model evaluation metrics.
-- Classification reports.
-- Confusion matrices.
-- ROC curves.
-- Evaluation summaries.
+| File | Responsibility | Status |
+|---|---|---|
+| `test_prediction.py` | Tests the complete saved pipeline and prediction functionality using a prepared email feature record. | Implemented and passed |
 
-The current evaluation has been performed through the notebook and modular ML workflow. The directory is reserved for future organized evaluation outputs.
+The prediction test has successfully loaded the production pipeline, generated a classification result and verified the returned probabilities.
 
-### 13.2 Machine Learning Tests
+### Additional Tests
 
-**Location:** `Machine Learning/tests/`
-
-Reserved for testing:
+The following tests may be introduced as required:
 
 - Data loading and validation.
 - Data cleaning.
 - Feature engineering.
 - Preprocessing.
 - Feature selection.
-- Model training.
+- Model pipeline export and loading.
 - Prediction functionality.
 
-### 13.3 Backend and Frontend Tests
+These additional tests should be implemented when their corresponding testing requirements are established.
 
-Testing directories will be introduced as the application components are implemented.
+## 13.2 Backend and Frontend Tests
 
-The goal is to verify that individual modules and the complete application workflow function correctly.
+Backend and frontend testing resources will be introduced as those application components are implemented.
+
+The goal is to verify individual modules and the complete application workflow.
 
 ---
 
@@ -823,11 +815,9 @@ Deployment technology will be selected based on the final application framework 
 
 # 15. Documentation and Reporting Module
 
-### 15.1 Documentation
+## 15.1 Documentation
 
 **Location:** `documentation/`
-
-Planned documentation:
 
 | File | Purpose |
 |---|---|
@@ -836,7 +826,7 @@ Planned documentation:
 | `ml_documentation.md` | Explains the machine learning workflow. |
 | `user_guide.md` | Explains how to use the application. |
 
-### 15.2 Project Report
+## 15.2 Project Report
 
 **Location:** `report/`
 
@@ -855,133 +845,127 @@ Reserved for:
 
 The repository will contain the essential project files required for reviewing, understanding and reproducing the project.
 
-### Files and folders included in GitHub
+### Files and Folders Included in GitHub
 
 - Python source code.
 - Jupyter notebooks.
 - Machine learning training and prediction pipelines.
-- Saved model artifacts in the root `models/` directory.
+- Primary saved model artifact.
 - Model metadata.
 - Raw dataset and its column description.
-- Final processed dataset.
+- Required cleaned and processed dataset files.
 - Project documentation.
 - README and requirements files.
 - Backend and frontend source code as they are implemented.
 - Other required project resources.
 
-### Files retained locally but excluded from GitHub
+### Files Retained Locally but Excluded from GitHub
 
-- Intermediate cleaned datasets.
-- Training, validation and testing CSV files.
-- Intermediate preprocessed datasets.
-- Intermediate selected-feature datasets.
-- Generated intermediate artifacts inside ignored data directories.
-- `backups/` and its contents.
+- Intermediate training, validation and testing datasets.
+- Temporary preprocessed datasets.
+- Temporary feature-selection outputs.
+- Temporary notebook files.
 - Python virtual environment.
 - Python cache files and bytecode.
-- Temporary notebook files.
+- Local backup copies.
 
-### Important Git management rules
+### Important Git Management Rules
 
 1. `.gitignore` prevents new untracked matching files from being added to Git.
 2. Files already tracked by Git remain tracked even if they are subsequently listed in `.gitignore`.
-3. Intermediate datasets are retained locally to support the existing notebooks.
-4. The backup directory is retained locally and excluded from GitHub.
-5. The standalone model artifacts in the root `models/` directory are retained for now.
-6. The main model pipeline and model metadata are included as important project artifacts.
-
-The purpose of this arrangement is to maintain a useful repository without unnecessarily publishing local backups, generated intermediate datasets or environment files.
+3. Intermediate datasets should be generated when needed rather than maintained as unnecessary permanent outputs.
+4. The complete model pipeline is the primary prediction artifact.
+5. Previous standalone model artifacts should be retained until the new pipeline has been verified.
+6. Local backups are not part of the target project architecture or normal GitHub repository.
 
 ---
 
 # 17. Project Workflow
 
-The complete project follows two major workflows.
+The project follows two major workflows.
 
 ## 17.1 Machine Learning Development Workflow
 
 ```text
-Raw Dataset
-     |
-     v
-Data Understanding
-     |
-     v
-Exploratory Data Analysis
-     |
-     v
-Data Cleaning
-     |
-     v
-Feature Engineering
-     |
-     v
+Original Raw Dataset
+        |
+        v
+   Data Loading
+        |
+        v
+  Data Validation
+        |
+        v
+   Data Cleaning
+        |
+        v
+ Feature Engineering
+        |
+        v
 Train / Validation / Test Split
-     |
-     v
-Data Preprocessing
-     |
-     v
-Feature Selection
-     |
-     v
-Model Training
-     |
-     v
-Model Comparison
-     |
-     v
-Model Selection
-     |
-     v
-Model Evaluation
-     |
-     v
-Complete ML Pipeline Export
-     |
-     v
+        |
+        v
+ Data Preprocessing
+        |
+        v
+  Feature Selection
+        |
+        v
+   Model Training
+        |
+        v
+  Model Evaluation
+        |
+        v
+Complete Pipeline Export
+        |
+        v
 best_model_pipeline.joblib
-     |
-     v
-Prediction
+        |
+        v
+     Prediction
 ```
+
+**Splitting principle:** The original complete dataset is used for initial data preparation. The split is performed only after data cleaning and feature engineering, when the training workflow reaches the splitting stage.
+
+Model experimentation and comparison are performed separately in Notebook 08. The production source pipeline trains the selected Logistic Regression model directly.
 
 ## 17.2 Intended Application Workflow
 
 ```text
 Incoming Email
-      |
-      v
+     |
+     v
 Email Provider Integration
-      |
-      v
+     |
+     v
 Email Retrieval
-      |
-      v
+     |
+     v
 Email Parsing
-      |
-      v
+     |
+     v
 Feature Extraction
-      |
-      v
+     |
+     v
 Input Validation
-      |
-      v
+     |
+     v
 Backend Prediction Service
-      |
-      v
+     |
+     v
 Saved ML Pipeline
-      |
-      v
+     |
+     v
 Classification Result
-      |
-      v
+     |
+     v
 Backend API
-      |
-      v
+     |
+     v
 Frontend Dashboard / Inbox
-      |
-      v
+     |
+     v
 Display Classification
 ```
 
@@ -995,17 +979,18 @@ The machine learning workflow is implemented. The automated application workflow
 |---|---|---|
 | Phase 1 | Data understanding, validation and cleaning | Completed |
 | Phase 2 | Exploratory data analysis and feature engineering | Completed |
-| Phase 3 | Data splitting and preprocessing | Completed |
-| Phase 4 | Feature selection and model training | Completed |
-| Phase 5 | Model comparison, selection and evaluation | Completed |
-| Phase 6 | Modular machine learning implementation | Completed |
-| Phase 7 | Complete pipeline export and prediction integration | Completed |
-| Phase 8 | Backend development and ML integration | Planned |
-| Phase 9 | Email feature extraction and provider integration | Planned |
-| Phase 10 | Frontend development | Planned |
-| Phase 11 | Automated email monitoring and classification | Planned |
-| Phase 12 | Application testing and integration | Planned |
-| Phase 13 | Deployment and final documentation | Planned |
+| Phase 3 | Data splitting and preprocessing | Implemented and verified |
+| Phase 4 | Feature selection and model training | Implemented and verified |
+| Phase 5 | Model comparison, selection and evaluation | Completed and verified |
+| Phase 6 | Modular machine learning restructuring | Implemented |
+| Phase 7 | Complete pipeline export and prediction verification | Completed and verified |
+| Phase 8 | Final ML cleanup, dependency review and documentation alignment | In progress |
+| Phase 9 | Backend development and ML integration | Planned |
+| Phase 10 | Email feature extraction and provider integration | Planned |
+| Phase 11 | Frontend development | Planned |
+| Phase 12 | Automated email monitoring and classification | Planned |
+| Phase 13 | Application testing and integration | Planned |
+| Phase 14 | Deployment and final documentation | Planned |
 
 ---
 
@@ -1021,44 +1006,47 @@ The project follows these design principles:
 6. **Security:** Email credentials, authentication tokens and sensitive application information must be protected.
 7. **Consistency:** The application must follow the same input feature requirements and preprocessing logic used during model training.
 8. **Testability:** Individual components and the complete application workflow should be testable.
-9. **Deployment readiness:** Application components should be organized to support future deployment.
+9. **Deployment readiness:** Application components should be organised to support future deployment.
 
 ---
 
 # 20. Final Architecture Summary
 
-The project follows a modular machine learning architecture that separates experimentation, reusable machine learning functionality and future application development.
+The project follows a modular architecture that separates machine learning experimentation, reusable source code and future application development.
 
 | Layer | Responsibility |
 |---|---|
-| Data layer | Stores the raw and final processed datasets. |
+| Data layer | Stores the raw, cleaned and processed datasets. |
 | Notebook layer | Maintains experimentation and machine learning development. |
-| Source code layer | Organizes reusable Python machine learning modules. |
-| Training layer | Coordinates training, comparison, model selection and evaluation. |
+| Source code layer | Organises reusable Python machine learning modules. |
+| Training layer | Coordinates data preparation, splitting, preprocessing, feature selection, selected-model training and evaluation. |
 | Model layer | Stores the complete saved machine learning pipeline and metadata. |
 | Inference layer | Loads the saved model and generates predictions. |
-| Backend layer | Planned application logic and API services. |
-| Email integration layer | Planned email retrieval, parsing and feature extraction. |
-| Frontend layer | Planned user interface and classification display. |
-| Automation layer | Planned automated inbox monitoring and classification. |
-| Evaluation and testing layer | Supports model and application quality checks. |
+| Backend layer | Provides application logic and API services. |
+| Email integration layer | Supports email retrieval, parsing and feature extraction. |
+| Frontend layer | Provides the user interface and classification display. |
+| Automation layer | Supports automated inbox monitoring and classification. |
+| Testing layer | Supports machine learning and application quality checks. |
 | Deployment layer | Supports future application deployment. |
 
 ### Central Production Artifact
 
 ```text
-models/
-└── best_model_pipeline.joblib
+machine_learning/
+└── artifacts/
+    └── production/
+        ├── best_model_pipeline.joblib
+        └── model_metadata.json
 ```
 
 The central production artifact combines preprocessing, Random Forest-based feature selection and Logistic Regression classification into one complete pipeline.
 
-It accepts the expected 43 prepared input features and performs the remaining transformations internally before generating the classification result.
+It accepts the expected prepared input features and performs the fitted transformations internally before generating the classification result.
 
 ### Architecture Status
 
-This document describes both the currently implemented machine learning system and the proposed application architecture.
+This document describes the existing machine learning system and the revised proposed application architecture.
 
 It does not claim that all planned application components have already been developed.
 
-**The architecture will be updated as the backend, email integrations, frontend, automation, testing and deployment components are implemented.**
+The architecture will be updated as the backend, email integrations, frontend, automation, testing and deployment components are completed.

@@ -1,0 +1,57 @@
+{
+    "model_name": "LogisticRegression",
+    "pipeline_components": [
+        "Preprocessing",
+        "Random Forest Feature Selection",
+        "Classification"
+    ],
+    "input_feature_count": 43,
+    "selected_feature_count": 51,
+    "classes": [
+        0,
+        1
+    ],
+    "export_timestamp": "2026-12-30T05:49:23.685639+00:00",
+    "model_artifact": "best_model_pipeline.joblib",
+    "pipeline_steps": [
+        "preprocessor",
+        "selector",
+        "classifier"
+    ],
+    "additional_metadata": {
+        "dataset": {
+            "total_records": 99087,
+            "input_features": 43
+        },
+        "data_split": {
+            "training_records": 69360,
+            "validation_records": 14863,
+            "testing_records": 14864
+        },
+        "selected_model": "LogisticRegression",
+        "feature_selection": {
+            "method": "Random Forest with SelectFromModel",
+            "threshold": "median",
+            "selected_feature_count": 51
+        },
+        "test_evaluation": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "roc_auc": 1.0,
+            "log_loss": 0.00041442913620376193,
+            "confusion_matrix": [
+                [
+                    10271,
+                    0
+                ],
+                [
+                    0,
+                    4593
+                ]
+            ]
+        },
+        "random_state": 42
+    }
+}
